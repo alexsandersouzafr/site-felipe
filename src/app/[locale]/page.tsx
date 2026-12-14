@@ -325,7 +325,7 @@ function HeroContent({
         variant="chars"
         immediate
         delay={0.75}
-        className="font-heading text-[clamp(2.75rem,9.5vw,8.5rem)] leading-none tracking-[-0.025em]"
+        className="font-heading text-[clamp(2.75rem,9.5vw,8.5rem)] leading-none lg:text-[clamp(5.25rem,7.5vw,6.75rem)] tracking-[-0.025em]"
       >
         {t("eyebrow")}
       </Reveal>
