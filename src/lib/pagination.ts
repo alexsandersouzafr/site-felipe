@@ -26,3 +26,28 @@ export function pageCount(total: number, pageSize: number) {
 export function clampPage(page: number, totalPages: number) {
   return Math.min(Math.max(page, 1), totalPages);
 }
+
+/**
+ * Link to a page of a list, keeping the filters in `extraParams`. Page 1 has
+ * no `page` parameter, so the first page keeps the list's plain address.
+ */
+export function pageHref(
+  basePath: string,
+  page: number,
+  extraParams: Record<string, string | undefined> = {},
+) {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(extraParams)) {
+    if (value) {
+      params.set(key, value);
+    }
+  }
+
+  if (page > 1) {
+    params.set("page", String(page));
+  }
+
+  const query = params.toString();
+  return query ? `${basePath}?${query}` : basePath;
+}

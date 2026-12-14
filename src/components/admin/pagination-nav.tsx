@@ -1,33 +1,48 @@
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  CaretDoubleLeftIcon,
+  CaretDoubleRightIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
+import { AdminPageSelect } from "@/components/admin/page-select";
+import { pageHref } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
-function buildHref(
-  basePath: string,
-  page: number,
-  extraParams: Record<string, string | undefined>,
-) {
-  const params = new URLSearchParams();
-
-  for (const [key, value] of Object.entries(extraParams)) {
-    if (value) {
-      params.set(key, value);
-    }
-  }
-
-  if (page > 1) {
-    params.set("page", String(page));
-  }
-
-  const query = params.toString();
-  return query ? `${basePath}?${query}` : basePath;
+function ArrowLink({
+  href,
+  label,
+  enabled,
+  children,
+}: {
+  href: string;
+  label: string;
+  enabled: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-disabled={!enabled}
+      tabIndex={enabled ? undefined : -1}
+      className={cn(
+        "inline-flex size-8 items-center justify-center rounded-2xl border border-border hover:bg-muted",
+        !enabled && "pointer-events-none opacity-40",
+      )}
+    >
+      {children}
+    </Link>
+  );
 }
 
-const arrowClassName =
-  "inline-flex size-8 items-center justify-center rounded-2xl border border-border hover:bg-muted";
-
-/** Compact previous/next control, meant for the header of an `AdminListPanel`. */
+/**
+ * Compact page control, meant for the header of an `AdminListPanel`: first,
+ * previous, a list to pick any page, next and last.
+ */
 export function AdminPaginationNav({
   basePath,
   page,
@@ -45,36 +60,40 @@ export function AdminPaginationNav({
 
   const hasPrev = page > 1;
   const hasNext = page < totalPages;
+  const hrefFor = (target: number) => pageHref(basePath, target, extraParams);
 
   return (
-    <nav className="flex items-center gap-2" aria-label="Paginação">
-      <Link
-        href={buildHref(basePath, page - 1, extraParams)}
-        aria-label="Página anterior"
-        aria-disabled={!hasPrev}
-        tabIndex={hasPrev ? undefined : -1}
-        className={cn(
-          arrowClassName,
-          !hasPrev && "pointer-events-none opacity-40",
-        )}
+    <nav className="flex items-center gap-1.5" aria-label="Paginação">
+      <ArrowLink href={hrefFor(1)} label="Primeira página" enabled={hasPrev}>
+        <CaretDoubleLeftIcon className="size-4" />
+      </ArrowLink>
+      <ArrowLink
+        href={hrefFor(page - 1)}
+        label="Página anterior"
+        enabled={hasPrev}
       >
         <CaretLeftIcon className="size-4" />
-      </Link>
-      <p className="min-w-24 text-center text-sm text-muted-foreground tabular-nums">
-        Página {page} de {totalPages}
-      </p>
-      <Link
-        href={buildHref(basePath, page + 1, extraParams)}
-        aria-label="Próxima página"
-        aria-disabled={!hasNext}
-        tabIndex={hasNext ? undefined : -1}
-        className={cn(
-          arrowClassName,
-          !hasNext && "pointer-events-none opacity-40",
-        )}
+      </ArrowLink>
+      <AdminPageSelect
+        basePath={basePath}
+        page={page}
+        totalPages={totalPages}
+        extraParams={extraParams}
+      />
+      <ArrowLink
+        href={hrefFor(page + 1)}
+        label="Próxima página"
+        enabled={hasNext}
       >
         <CaretRightIcon className="size-4" />
-      </Link>
+      </ArrowLink>
+      <ArrowLink
+        href={hrefFor(totalPages)}
+        label="Última página"
+        enabled={hasNext}
+      >
+        <CaretDoubleRightIcon className="size-4" />
+      </ArrowLink>
     </nav>
   );
 }
